@@ -36,6 +36,11 @@ export default function MoviesPage() {
           <Chip on={date === 'tomorrow'} set={() => setDate('tomorrow')}>{t('Завтра')}</Chip>
           <Chip on={date === 'weekend'} set={() => setDate('weekend')}>{t('Выходные')}</Chip>
           {days.slice(2).map((d) => <Chip key={d.key} on={date === d.key} set={() => setDate(d.key)}>{d.label} {d.sub}</Chip>)}
+          <label className="flex items-center gap-2 text-sm text-slate-400">
+            {t('Выбрать дату')}
+            <input className="input !w-auto !py-1.5" type="date" aria-label={t('Выбрать дату')}
+              value={/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ''} onChange={(e) => setDate(e.target.value)} />
+          </label>
         </div>
         <div className="grid gap-4 md:grid-cols-[1fr_1fr_1fr]">
           <div><span className="label">{t('Жанр')}</span><div className="flex flex-wrap gap-1.5">

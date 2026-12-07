@@ -41,7 +41,7 @@ const SORTS = {
 /** Афиша: фильмы, у которых есть сеансы по фильтрам; в каждом — время ближайших сеансов и минимальная цена */
 catalog.get('/movies', wrap(async (req, res) => {
   const q = listQuery.parse(req.query);
-  const range = dateRange(q.date) ?? [new Date(), new Date(Date.now() + 14 * 864e5)];
+  const range = dateRange(q.date) ?? [new Date(), new Date(Date.now() + 45 * 864e5)];
   const key = `movies:${JSON.stringify([q, Math.floor(Date.now() / 30000)])}`;
   const data = await cached(key, 30, async () => {
     const { rows } = await pool.query(
@@ -121,7 +121,7 @@ catalog.get('/movies/:ref', authOptional, wrap(async (req, res) => {
               (SELECT min(price) FROM show_prices WHERE show_id = sh.id) AS "minPrice",
               h.capacity - (SELECT count(*) FROM tickets t WHERE t.show_id = sh.id AND t.status IN ('valid','used'))::int AS "freeSeats"
          FROM shows sh JOIN halls h ON h.id = sh.hall_id
-        WHERE sh.movie_id = $1 AND sh.status = 'scheduled' AND sh.starts_at > now() AND sh.starts_at < now() + interval '14 days'
+        WHERE sh.movie_id = $1 AND sh.status = 'scheduled' AND sh.starts_at > now() AND sh.starts_at < now() + interval '45 days'
         ORDER BY sh.starts_at`, [movie.id]),
     pool.query(`SELECT id, author, rating, body, created_at AS "createdAt" FROM reviews WHERE movie_id = $1 ORDER BY created_at DESC LIMIT 50`, [movie.id]),
     uid ? pool.query('SELECT 1 FROM reviews WHERE movie_id = $1 AND user_id = $2', [movie.id, uid]) : null,
