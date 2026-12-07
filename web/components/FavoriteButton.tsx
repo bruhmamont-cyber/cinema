@@ -12,7 +12,7 @@ export function FavoriteButton({ movieId, label = false, className = '' }: { mov
   const ids = useQuery({ queryKey: ['fav-ids', user?.id], queryFn: () => api<number[]>('/me/favorite-ids'), enabled: !!user, staleTime: 60_000 });
   const on = !!ids.data?.includes(movieId);
   const toggle = useMutation({
-    mutationFn: () => api(`/movies/${movieId}/favorite`, { method: on ? 'DELETE' : 'PUT' }),
+    mutationFn: () => api<{ favorite: boolean }>(`/movies/${movieId}/favorite`, { method: on ? 'DELETE' : 'PUT' }),
     onMutate: async () => {
       const key = ['fav-ids', user?.id];
       await qc.cancelQueries({ queryKey: key });
@@ -21,7 +21,7 @@ export function FavoriteButton({ movieId, label = false, className = '' }: { mov
       return { prev };
     },
     onError: (e: Error, _v, ctx) => { qc.setQueryData(['fav-ids', user?.id], ctx?.prev); toast(e.message); },
-    onSuccess: () => { toast(on ? t('Убрано из избранного') : t('Добавлено в избранное'), 'ok'); void qc.invalidateQueries({ queryKey: ['favorites'] }); void qc.invalidateQueries({ queryKey: ['movie'] }); },
+    onSuccess: (r) => { toast(r.favorite ? t('Добавлено в избранное') : t('Убрано из избранного'), 'ok'); void qc.invalidateQueries({ queryKey: ['favorites'] }); void qc.invalidateQueries({ queryKey: ['movie'] }); },
   });
   const click = (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
