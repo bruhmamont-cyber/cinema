@@ -44,6 +44,24 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   return data as T;
 }
 
+/** Скачивание файла (PDF) с авторизацией: обычная ссылка не передаёт токен входа, поэтому качаем запросом и сохраняем как файл */
+export async function downloadFile(path: string, filename: string, query?: Record<string, string | undefined>) {
+  const url = new URL(`${API_URL}/api${path}`);
+  for (const [k, v] of Object.entries(query ?? {})) if (v) url.searchParams.set(k, v);
+  const token = getToken();
+  let res: Response;
+  try { res = await fetch(url, { headers: token ? { authorization: `Bearer ${token}` } : {}, cache: 'no-store' }); }
+  catch { throw new ApiError(0, typeof navigator !== 'undefined' && navigator.onLine === false ? 'Нет подключения к интернету. Проверьте сеть и повторите.' : 'Не удаётся связаться с сервером. Подождите немного и повторите.', 'network'); }
+  if (!res.ok) {
+    let msg = `Ошибка ${res.status}`; try { msg = (await res.json()).error ?? msg; } catch { /* не JSON */ }
+    throw new ApiError(res.status, msg);
+  }
+  const blob = await res.blob();
+  const href = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = href; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 30_000);
+}
+
 export type Movie = {
   id: number; slug: string; title: string; original_title: string | null; synopsis: string; duration_min: number; age_rating: number;
   genres: string[]; director: string; cast_list: string[]; year: number | null; rating_kp: number | null; rating_imdb: number | null;

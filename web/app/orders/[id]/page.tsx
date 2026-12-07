@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Suspense } from 'react';
-import { API_URL, api } from '@/lib/api';
+import { api, downloadFile } from '@/lib/api';
 import { dateTime, money } from '@/lib/format';
 import { ErrorBox, Skeleton, useToast } from '@/components/ui';
 import { TicketCard, type Ticket } from '@/components/TicketCard';
@@ -21,6 +21,11 @@ function OrderView() {
     onSuccess: (r) => { toast(`${t('Возврат оформлен')}: ${money(r.refunded)}`, 'ok'); void qc.invalidateQueries({ queryKey: ['order-view', id, tk] }); },
     onError: (e: Error) => toast(e.message),
   });
+  const pdf = useMutation({
+    mutationFn: () => downloadFile(`/orders/${id}/pdf`, `tickets-${String(id).slice(0, 8)}.pdf`, { t: tk }),
+    onSuccess: () => toast(t('PDF сохранён'), 'ok'),
+    onError: (e: Error) => toast(e.message),
+  });
   if (q.isLoading) return <Skeleton className="mx-auto mt-10 h-64 max-w-3xl" />;
   if (q.error || !q.data) return <div className="pt-10"><ErrorBox error={q.error} /></div>;
   const o = q.data; const paid = o.status === 'paid';
@@ -33,7 +38,7 @@ function OrderView() {
       <div className="space-y-4">{o.tickets.map((tick) => <TicketCard key={tick.id} t={tick} orderToken={tk} title={o.show.title} when={`${dateTime(o.show.startsAt)} · ${o.show.hall}${o.show.hall.includes(o.show.format) ? '' : ' · ' + o.show.format}`} />)}</div>
       {(paid || o.status === 'refunded') && (
         <div className="mt-6 flex flex-wrap gap-3">
-          <a className="btn-primary" href={`${API_URL}/api/orders/${o.id}/pdf${tk ? `?t=${tk}` : ''}`}>{t('Скачать PDF')}</a>
+          <button type="button" className="btn-primary" disabled={pdf.isPending} onClick={() => pdf.mutate()}>{pdf.isPending ? t('Готовим PDF…') : t('Скачать PDF')}</button>
           {paid && <button className="btn-ghost" disabled={refund.isPending} onClick={() => confirm('Вернуть все билеты этого заказа?') && refund.mutate()}>{t('Вернуть билеты')}</button>}
           <Link className="btn-ghost" href="/movies">{t('В афишу')}</Link>
         </div>)}
