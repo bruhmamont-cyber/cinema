@@ -1,0 +1,26 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: cinema, POSTGRES_PASSWORD: cinema, POSTGRES_DB: cinema }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U cinema" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgres://cinema:cinema@localhost:5432/cinema
+      REDIS_URL: redis://localhost:6379
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm --prefix api ci && npm --prefix web ci
+      - run: npm --prefix api run typecheck
+      - run: npm --prefix api run seed
+      - run: npm --prefix api run start & sleep 8 && npm --prefix api run test:race
+      - run: npm --prefix web run build

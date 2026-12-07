@@ -1,0 +1,52 @@
+### Запросы для VS Code (расширение «REST Client») и Postman
+@api = http://localhost:4000/api
+
+### 1. GET — список всех фильмов
+GET {{api}}/movies
+
+### 2. GET — один фильм по id
+GET {{api}}/movies/1
+
+### Вход администратором (токен подставится в следующие запросы)
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@cinema.local", "password": "admin12345" }
+
+###
+@token = {{login.response.body.token}}
+
+### 3. POST — создать фильм
+# @name create
+POST {{api}}/admin/movies
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "slug": "moi-film", "title": "Мой фильм", "duration_min": 100, "genres": ["Драма"], "age_rating": 12 }
+
+###
+@movieId = {{create.response.body.id}}
+
+### 4. PUT — изменить фильм
+PUT {{api}}/admin/movies/{{movieId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "slug": "moi-film", "title": "Мой фильм (новое название)", "duration_min": 105 }
+
+### 5. DELETE — удалить фильм
+DELETE {{api}}/admin/movies/{{movieId}}
+Authorization: Bearer {{token}}
+
+### Восстановление пароля: шаг 1 (в dev-режиме ответ содержит devLink)
+POST {{api}}/auth/forgot
+Content-Type: application/json
+
+{ "email": "user@cinema.local" }
+
+### Восстановление пароля: шаг 2 (подставьте token из ссылки)
+POST {{api}}/auth/reset
+Content-Type: application/json
+
+{ "token": "ВСТАВЬТЕ_ТОКЕН", "password": "newpassword123" }

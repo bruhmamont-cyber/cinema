@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html { background: #0E1116; }
+body {
+  @apply bg-graphite text-slate-100 antialiased font-sans;
+  background-image: radial-gradient(1200px 600px at 80% -10%, rgba(124,92,255,.16), transparent 60%),
+                    radial-gradient(900px 500px at -10% 10%, rgba(34,211,238,.09), transparent 60%);
+  background-attachment: fixed;
+}
+@layer components {
+  .glass { @apply rounded-2xl border border-white/10 bg-white/[.06] backdrop-blur-xl; }
+  .glass-strong { @apply rounded-2xl border border-white/15 bg-navy/70 backdrop-blur-2xl; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon/70 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-accent text-white shadow-glow hover:brightness-110 active:scale-[.98]; }
+  .btn-ghost { @apply btn border border-white/15 bg-white/5 text-slate-100 hover:bg-white/10; }
+  .btn-danger { @apply btn bg-rose-500/90 text-white hover:bg-rose-500; }
+  .input { @apply w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/40; }
+  .chip { @apply inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/10; }
+  .chip-on { @apply border-accent bg-accent/25 text-white; }
+  .label { @apply mb-1 block text-xs font-medium uppercase tracking-wider text-slate-400; }
+}
+.skeleton { position: relative; overflow: hidden; @apply rounded-xl bg-white/[.06]; }
+.skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent); animation: shimmer 1.4s infinite; }
+@media (prefers-reduced-motion: reduce) { .skeleton::after, .animate-aurora { animation: none; } }
+
+/* Светлая тема: инвертируем страницу, а картинки, видео, постеры и схему зала возвращаем в исходный вид */
+html[data-theme='light'] { filter: invert(1) hue-rotate(180deg); }
+html[data-theme='light'] :is(img, video, iframe, canvas, [role='img'], [data-keep]) { filter: invert(1) hue-rotate(180deg); }
+
+/* Выпадающие списки: без явных цветов браузер рисует белый текст на белом фоне */
+select.input { color-scheme: dark; }
+select.input option, select.input optgroup { background-color: #161A23; color: #E5E7EB; }
+select.input option:checked, select.input option:hover { background-color: #7C5CFF; color: #fff; }

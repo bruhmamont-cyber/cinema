@@ -1,0 +1,46 @@
+# Render Blueprint: поднимает API + PostgreSQL + Redis (+ Adminer для просмотра БД) на бесплатном тарифе.
+# Сайт (папка web/) публикуется отдельно на Vercel. Пошагово: docs/ДЕПЛОЙ.md
+databases:
+  - name: cinema-db
+    plan: free
+    databaseName: cinema
+    user: cinema
+
+services:
+  - type: keyvalue            # Redis: удержание мест
+    name: cinema-redis
+    plan: free
+    ipAllowList: []           # доступ только изнутри Render
+
+  - type: web                 # API (Express + Socket.io)
+    name: cinema-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: ./api
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase: { name: cinema-db, property: connectionString }
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: cinema-redis, property: connectionString }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: TICKET_SECRET, generateValue: true }
+      - { key: PAYMENT_WEBHOOK_SECRET, generateValue: true }
+      - { key: MOCK_PAYMENTS, value: "1" }     # тестовая оплата
+      - { key: DEMO_MODE, value: "1" }         # коды и ссылки сброса пароля показываются на сайте
+      - { key: AUTO_SEED, value: "1" }         # сам загрузит демо-данные (в бесплатном Render нет консоли)
+      - key: WEB_ORIGIN                        # адрес сайта на Vercel, вписать вручную: https://cinema-xxx.vercel.app
+        sync: false
+
+  - type: web                 # необязательно: Adminer — просмотр базы в браузере (в том числе с телефона)
+    name: cinema-adminer
+    runtime: image
+    image: { url: docker.io/library/adminer:4 }
+    plan: free
+    envVars:
+      - { key: PORT, value: "8080" }
+      - key: ADMINER_DEFAULT_SERVER
+        fromDatabase: { name: cinema-db, property: host }

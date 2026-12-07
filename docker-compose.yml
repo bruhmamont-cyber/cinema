@@ -1,0 +1,28 @@
+# Запуск всего сайта одной командой:  docker compose up --build
+# Первый запуск: docker compose exec -e SEED_FORCE=1 api npx tsx src/seed.ts   (демо-данные)
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: cinema, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-cinema}", POSTGRES_DB: cinema }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U cinema"], interval: 5s, timeout: 3s, retries: 10 }
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--notify-keyspace-events", "Ex"]
+    volumes: [redisdata:/data]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 10 }
+  api:
+    build: ./api
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgres://cinema:${POSTGRES_PASSWORD:-cinema}@postgres:5432/cinema
+      REDIS_URL: redis://redis:6379
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+    ports: ["4000:4000"]
+  web:
+    build:
+      context: ./web
+      args: { NEXT_PUBLIC_API_URL: "${PUBLIC_API_URL:-http://localhost:4000}" }
+    depends_on: [api]
+    ports: ["3000:3000"]
+volumes: { pgdata: {}, redisdata: {} }
