@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import { spawnSync } from 'node:child_process';
 import { config } from './config';
+import { SEED_VERSION } from './seedVersion';
 import { migrate, pool } from './db';
 import { redis } from './redis';
 import { errorHandler } from './http';
@@ -21,10 +22,12 @@ import { admin, scanner } from './routes/admin';
  */
 async function autoSeed() {
   if (!config.autoSeed) return;
-  const r = await pool.query(`SELECT (SELECT count(*) FROM movies)::int AS movies, (SELECT count(*) FROM shows WHERE starts_at > now() AND status = 'scheduled')::int AS upcoming`);
-  const { movies, upcoming } = r.rows[0];
-  if (movies > 0 && upcoming > 0) return;
-  console.log(movies ? 'Актуальных сеансов нет — обновляю демо-данные…' : 'База пуста — загружаю демо-данные…');
+  const r = await pool.query(`SELECT (SELECT count(*) FROM movies)::int AS movies,
+      (SELECT count(*) FROM shows WHERE starts_at > now() AND status = 'scheduled')::int AS upcoming,
+      (SELECT value FROM settings WHERE key = 'demo_seed_version') AS version`);
+  const { movies, upcoming, version } = r.rows[0];
+  if (movies > 0 && upcoming > 0 && version === SEED_VERSION) return;
+  console.log(!movies ? 'База пуста — загружаю демо-данные…' : upcoming === 0 ? 'Актуальных сеансов нет — обновляю демо-данные…' : 'Вышла новая версия демо-данных — обновляю…');
   const out = spawnSync('npx', ['tsx', 'src/seed.ts', ...(movies ? ['--reset'] : [])], { stdio: 'inherit', env: { ...process.env, SEED_FORCE: '1' } });
   if (out.status !== 0) console.error('Не удалось загрузить демо-данные, код', out.status);
 }

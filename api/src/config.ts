@@ -12,6 +12,8 @@ export const config = {
   prod,
   /** Демо-режим: показывать SMS-коды и ссылки сброса пароля прямо на сайте (почта/SMS-шлюз не нужны). В боевом режиме выключен. */
   demo: !prod || env.DEMO_MODE === '1',
+  /** Кнопки быстрого входа (админ/зритель/контролёр) на странице входа: только для локальной разработки, на публичном сайте выключены */
+  demoLogins: env.DEMO_LOGINS ? env.DEMO_LOGINS === '1' : !prod,
   port: Number(env.PORT ?? 4000),
   databaseUrl: env.DATABASE_URL ?? 'postgres://cinema:cinema@localhost:5432/cinema',
   redisUrl: env.REDIS_URL ?? 'redis://localhost:6379',

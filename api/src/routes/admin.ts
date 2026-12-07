@@ -261,8 +261,30 @@ admin.patch('/admin/promocodes/:id', ...adminOnly, wrap(async (req, res) => {
 }));
 
 // ───────── Пользователи и письма ─────────
-admin.get('/admin/users', ...adminOnly, wrap(async (_req, res) => {
-  res.json((await pool.query('SELECT id, email, phone, name, role, loyalty_points AS "loyaltyPoints", created_at AS "createdAt" FROM users ORDER BY created_at DESC LIMIT 200')).rows);
+admin.get('/admin/users', ...adminOnly, wrap(async (req, res) => {
+  const f = z.object({
+    q: z.string().trim().max(100).default(''),
+    role: z.enum(['', 'user', 'admin', 'controller']).default(''),
+    sort: z.enum(['createdAt', 'name', 'email', 'role', 'loyaltyPoints', 'orders', 'spent']).default('createdAt'),
+    dir: z.enum(['asc', 'desc']).default('desc'),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+  }).parse(req.query);
+  // сортировка только по белому списку колонок — значение подставляется в SQL как есть
+  const col = { createdAt: 'u.created_at', name: "lower(u.name)", email: 'lower(coalesce(u.email, u.phone))', role: 'u.role', loyaltyPoints: 'u.loyalty_points', orders: 'orders', spent: 'spent' }[f.sort];
+  const where: string[] = []; const args: unknown[] = [];
+  if (f.q) { args.push('%' + f.q.replace(/[\\%_]/g, (m) => '\\' + m) + '%'); where.push(`(u.email ILIKE $${args.length} OR u.phone ILIKE $${args.length} OR u.name ILIKE $${args.length})`); }
+  if (f.role) { args.push(f.role); where.push(`u.role = $${args.length}`); }
+  const w = where.length ? 'WHERE ' + where.join(' AND ') : '';
+  const total = (await pool.query(`SELECT count(*)::int AS n FROM users u ${w}`, args)).rows[0].n;
+  args.push(f.limit, (f.page - 1) * f.limit);
+  const items = (await pool.query(
+    `SELECT u.id, u.email, u.phone, u.name, u.role, u.loyalty_points AS "loyaltyPoints", u.created_at AS "createdAt",
+            COALESCE(o.cnt, 0)::int AS orders, COALESCE(o.sum, 0)::int AS spent
+       FROM users u
+       LEFT JOIN (SELECT user_id, count(*) AS cnt, sum(total) AS sum FROM orders WHERE status = 'paid' GROUP BY user_id) o ON o.user_id = u.id
+       ${w} ORDER BY ${col} ${f.dir === 'asc' ? 'ASC' : 'DESC'} NULLS LAST, u.id LIMIT $${args.length - 1} OFFSET $${args.length}`, args)).rows;
+  res.json({ items, total, page: f.page, pages: Math.max(1, Math.ceil(total / f.limit)) });
 }));
 admin.patch('/admin/users/:id/role', ...adminOnly, wrap(async (req, res) => {
   const b = z.object({ role: z.enum(['user', 'admin', 'controller']) }).parse(req.body);

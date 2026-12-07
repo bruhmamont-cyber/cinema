@@ -4,6 +4,7 @@ import { migrate, pool } from './db';
 import { clearCache } from './redis';
 import { computePrices } from './pricing';
 import { startOfLocalDay } from './time';
+import { SEED_VERSION } from './seedVersion';
 
 if (config.prod && process.env.SEED_FORCE !== '1') {
   console.error('Сидирование в production отключено (демо-пароли). Для принудительного запуска: SEED_FORCE=1');
@@ -112,12 +113,25 @@ for (const r of rules) {
 await pool.query(`INSERT INTO promocodes (code, type, value, usage_limit) VALUES ('WELCOME10','percent',10,NULL),('KINO500','fixed',500,100)`);
 
 const demoUsers = [
-  ['admin@cinema.local', 'admin12345', 'Администратор', 'admin', 0],
-  ['controller@cinema.local', 'control12345', 'Контролёр', 'controller', 0],
+  // пароли можно задать переменными окружения (на публичном сайте обязательно задайте свои)
+  ['admin@cinema.local', process.env.ADMIN_PASSWORD || 'admin12345', 'Администратор', 'admin', 0],
+  ['controller@cinema.local', process.env.CONTROLLER_PASSWORD || 'control12345', 'Контролёр', 'controller', 0],
   ['user@cinema.local', 'user12345', 'Демо-зритель', 'user', 500],
 ] as const;
 for (const [email, pass, name, role, pts] of demoUsers) {
   await pool.query('INSERT INTO users (email, password_hash, name, role, loyalty_points) VALUES ($1,$2,$3,$4,$5)', [email, await bcrypt.hash(pass, 11), name, role, pts]);
+}
+
+// Дополнительные демо-зрители (для демонстрации поиска и сортировки в админке). Пароль у всех: user12345
+{
+  const names = ['Айдар Нурланов', 'Алина Сергеева', 'Данияр Касымов', 'Мария Ковалёва', 'Ержан Тулегенов', 'Анастасия Орлова', 'Тимур Бекетов', 'Екатерина Лебедева', 'Нурсултан Жумабаев', 'Ольга Петрова', 'Арман Сейтказин', 'Виктория Смирнова', 'Руслан Ахметов', 'Дарья Волкова', 'Мадияр Омаров', 'Полина Морозова', 'Асель Курмангалиева', 'Кирилл Захаров', 'Гульназ Искакова', 'Илья Соколов', 'Диана Абдрахманова', 'Артём Новиков', 'Самат Ибрагимов', 'София Фёдорова', 'Бауыржан Мухаметов'];
+  const translit: Record<string, string> = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch', ы: 'y', э: 'e', ю: 'yu', я: 'ya', ь: '', ъ: '' };
+  const hash = await bcrypt.hash('user12345', 11);
+  for (let i = 0; i < names.length; i++) {
+    const mail = names[i].toLowerCase().split('').map((c) => translit[c] ?? (c === ' ' ? '.' : c)).join('') + '@example.kz';
+    await pool.query('INSERT INTO users (email, password_hash, name, role, loyalty_points, created_at) VALUES ($1,$2,$3,$4,$5, now() - ($6 || \' days\')::interval)',
+      [mail, hash, names[i], 'user', (i * 137) % 900, String(i * 3 + 1)]);
+  }
 }
 
 // ───────── Расписание на 8 дней вперёд ─────────
@@ -151,8 +165,9 @@ for (let day = 0; day < 8; day++) {
 
 // Отзывы не сидируем: про реальные фильмы их оставляют зрители после покупки билета.
 
+await pool.query("INSERT INTO settings (key, value) VALUES ('demo_seed_version', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [SEED_VERSION]);
 await clearCache();
 console.log(`Готово: ${halls.length} зала, ${movies.length} фильмов, ${count} сеансов.`);
-console.log('Демо-доступы (только для разработки): admin@cinema.local / admin12345, controller@cinema.local / control12345, user@cinema.local / user12345');
+console.log('Демо-доступы (только для разработки): admin@cinema.local / ' + (process.env.ADMIN_PASSWORD || 'admin12345') + ', controller@cinema.local / control12345, user@cinema.local / user12345');
 await pool.end();
 process.exit(0);

@@ -103,3 +103,7 @@ Invoke-RestMethod -Method Post -Uri http://localhost:4000/api/admin/movies -Head
 - Все входные данные проверяются схемами zod; ошибки возвращаются как `400` с понятным текстом.
 - Частота запросов ограничена (вход, регистрация, SMS, сброс пароля).
 - Роли проверяются на сервере для каждого защищённого маршрута.
+
+### GET /admin/users — поиск, фильтр, сортировка, страницы
+Параметры (все необязательные): `q` — поиск по email, телефону и имени (без учёта регистра); `role` — `user` | `controller` | `admin`; `sort` — `createdAt` | `name` | `email` | `role` | `loyaltyPoints` | `orders` | `spent`; `dir` — `asc` | `desc`; `page`, `limit` (до 100).
+Ответ: `{ items: [{ id, email, phone, name, role, loyaltyPoints, createdAt, orders, spent }], total, page, pages }`. Поле сортировки берётся из белого списка, поиск передаётся параметром запроса, поэтому SQL-инъекция невозможна.

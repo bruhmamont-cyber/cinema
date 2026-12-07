@@ -31,6 +31,10 @@ services:
       - { key: PAYMENT_WEBHOOK_SECRET, generateValue: true }
       - { key: MOCK_PAYMENTS, value: "1" }     # тестовая оплата
       - { key: DEMO_MODE, value: "1" }         # коды и ссылки сброса пароля показываются на сайте
+      # Кнопок «войти одним нажатием» на публичном сайте нет (DEMO_LOGINS не задан). Админ входит по email + паролю:
+      - key: ADMIN_PASSWORD                    # придумайте свой пароль админа (вход: admin@cinema.local), впишите вручную
+        sync: false
+      - { key: CONTROLLER_PASSWORD, generateValue: true }
       - { key: AUTO_SEED, value: "1" }         # сам загрузит демо-данные (в бесплатном Render нет консоли)
       - key: WEB_ORIGIN                        # адрес сайта на Vercel, вписать вручную: https://cinema-xxx.vercel.app
         sync: false

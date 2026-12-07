@@ -16,7 +16,7 @@ const session = async (u: any) => ({ token: await signToken({ id: u.id, role: u.
 auth.get('/auth/providers', (_req, res) => {
   res.json({
     sms: true,
-    demo: config.demo, // в демо-режиме на странице входа показываем кнопки входа демо-аккаунтами
+    demo: config.demoLogins, // кнопки быстрого входа — только если явно включены (локально) входа демо-аккаунтами
     telegram: process.env.TELEGRAM_BOT_USERNAME ? { bot: process.env.TELEGRAM_BOT_USERNAME } : null,
     google: process.env.GOOGLE_CLIENT_ID ? { clientId: process.env.GOOGLE_CLIENT_ID } : null,
   });

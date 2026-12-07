@@ -22,7 +22,7 @@ npm run dev:web                 # http://localhost:3000
 
 | Роль | Email | Пароль |
 |---|---|---|
-| Админ | admin@cinema.local | admin12345 |
+| Админ | admin@cinema.local | admin12345 (локально; на публичном сайте — пароль из `ADMIN_PASSWORD`) |
 | Контролёр | controller@cinema.local | control12345 |
 | Зритель (500 бонусов) | user@cinema.local | user12345 |
 
@@ -87,8 +87,8 @@ npm test    # api/tests/e2e.ts (11 проверок, включая сброс �
 
 ## Лабораторная работа №4: Fullstack-интеграция и публикация
 
-**Сайт:** https://cinema-navy-seven.vercel.app (Vercel)
-**API:** https://cinema-api-vlu4.onrender.com/api (Render) · **Репозиторий:** https://github.com/bruhmamont-cyber/cinema
+**Публичная ссылка на сайт:** `https://ВСТАВЬТЕ-ССЫЛКУ.vercel.app` (Vercel)
+**API:** `https://ВСТАВЬТЕ-АДРЕС.onrender.com/api` (Render) · **Репозиторий:** `https://github.com/ВАШ_ЛОГИН/cinema`
 
 Как опубликовать: [docs/ДЕПЛОЙ.md](docs/ДЕПЛОЙ.md).
 
