@@ -87,8 +87,8 @@ npm test    # api/tests/e2e.ts (11 проверок, включая сброс �
 
 ## Лабораторная работа №4: Fullstack-интеграция и публикация
 
-**Публичная ссылка на сайт:** `https://ВСТАВЬТЕ-ССЫЛКУ.vercel.app` (Vercel)
-**API:** `https://ВСТАВЬТЕ-АДРЕС.onrender.com/api` (Render) · **Репозиторий:** `https://github.com/ВАШ_ЛОГИН/cinema`
+**Сайт:** https://cinema-navy-seven.vercel.app (Vercel)
+**API:** https://cinema-api-vlu4.onrender.com/api (Render) · **Репозиторий:** https://github.com/bruhmamont-cyber/cinema
 
 Как опубликовать: [docs/ДЕПЛОЙ.md](docs/ДЕПЛОЙ.md).
 
