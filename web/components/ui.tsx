@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useT } from '@/lib/i18n';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 export const Skeleton = ({ className = '' }: { className?: string }) => <div className={`skeleton ${className}`} aria-hidden />;
 
@@ -18,6 +19,9 @@ export function MovieGridSkeleton({ n = 8 }: { n?: number }) {
 
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   const t = useT();
+  // Портал в body: иначе окно, открытое из карточки с transform, «приклеивается» к карточке и сжимается до её размера
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   useEffect(() => {
     if (!open) return;
     const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -25,13 +29,14 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
     const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', h); document.body.style.overflow = prev; };
   }, [open, onClose]);
-  return (
+  if (!mounted) return null;
+  return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} aria-hidden />
           <motion.div role="dialog" aria-modal="true" aria-label={title}
-            className={`glass-strong relative max-h-[90vh] w-full overflow-auto p-5 ${wide ? 'max-w-4xl' : 'max-w-lg'}`}
+            className={`glass-strong relative max-h-[90dvh] w-full overflow-auto p-4 sm:p-5 ${wide ? 'max-w-4xl' : 'max-w-lg'}`}
             initial={{ y: 24, scale: 0.97, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: 12, opacity: 0 }} transition={{ type: 'spring', damping: 26, stiffness: 300 }}>
             <div className="mb-4 flex items-center justify-between gap-4">
               <h2 className="font-display text-lg font-bold">{title}</h2>
@@ -41,7 +46,8 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 
