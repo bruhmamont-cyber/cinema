@@ -4,17 +4,19 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, type Movie, type ShowLite } from '@/lib/api';
 import { useT } from '@/lib/i18n';
-import { nextDays, timeOf, money } from '@/lib/format';
+import { timeOf, money } from '@/lib/format';
+import { useNextDays } from '@/lib/useDays';
 
 /** Быстрая покупка: фильм → дата → время → схема зала */
 export function QuickBuy() {
   const t = useT();
-  const days = nextDays(7);
+  const days = useNextDays(7);
   const [movieId, setMovieId] = useState<number | null>(null);
-  const [day, setDay] = useState(days[0].key);
+  const [picked, setDay] = useState('');
+  const day = picked || days[0]?.key || '';
   const movies = useQuery({ queryKey: ['movies', 'quick'], queryFn: () => api<Movie[]>('/movies') });
   const shows = useQuery({
-    queryKey: ['shows', movieId, day], enabled: movieId != null,
+    queryKey: ['shows', movieId, day], enabled: movieId != null && !!day,
     queryFn: () => api<ShowLite[]>('/shows', { query: { movieId: movieId!, date: day } }),
   });
   return (

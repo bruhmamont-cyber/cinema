@@ -2,7 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, type Movie } from '@/lib/api';
-import { nextDays } from '@/lib/format';
+import { useNextDays } from '@/lib/useDays';
 import { useT } from '@/lib/i18n';
 import { MovieCard } from '@/components/MovieCard';
 import { ErrorBox, MovieGridSkeleton } from '@/components/ui';
@@ -12,7 +12,7 @@ const LANGS: [string, string][] = [['ru', 'Русский'], ['kk', 'Қазақ�
 
 export default function MoviesPage() {
   const t = useT();
-  const days = nextDays(10);
+  const days = useNextDays(10);
   const [date, setDate] = useState<string>('');
   const [genre, setGenre] = useState(''); const [format, setFormat] = useState(''); const [lang, setLang] = useState('');
   const [dubbed, setDubbed] = useState(false); const [age, setAge] = useState(''); const [q, setQ] = useState('');
@@ -36,11 +36,6 @@ export default function MoviesPage() {
           <Chip on={date === 'tomorrow'} set={() => setDate('tomorrow')}>{t('Завтра')}</Chip>
           <Chip on={date === 'weekend'} set={() => setDate('weekend')}>{t('Выходные')}</Chip>
           {days.slice(2).map((d) => <Chip key={d.key} on={date === d.key} set={() => setDate(d.key)}>{d.label} {d.sub}</Chip>)}
-          <label className="flex items-center gap-2 text-sm text-slate-400">
-            {t('Выбрать дату')}
-            <input className="input !w-auto !py-1.5" type="date" aria-label={t('Выбрать дату')}
-              value={/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ''} onChange={(e) => setDate(e.target.value)} />
-          </label>
         </div>
         <div className="grid gap-4 md:grid-cols-[1fr_1fr_1fr]">
           <div><span className="label">{t('Жанр')}</span><div className="flex flex-wrap gap-1.5">

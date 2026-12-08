@@ -77,7 +77,11 @@ export default function ShowPage() {
     });
   }, [showId, sid, toast]);
 
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => { setNow(Date.now()); const i = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(i); }, []);
+  const started = !!show.data && now != null && new Date(show.data.startsAt).getTime() <= now;
   const toggle = (id: number) => {
+    if (started) return toast(t('Сеанс уже начался — выбор мест недоступен'));
     if (statuses[id] === 'sold' || (statuses[id] === 'held')) return;
     const next = new Set(selected);
     if (next.has(id)) next.delete(id);
@@ -126,6 +130,8 @@ export default function ShowPage() {
           <span className="text-slate-300">{dateLong(s.startsAt)}, {timeOf(s.startsAt)} · {s.hall} · {langLabel(s.language, s.dubbed)}</span>
         </div>)}
       {s?.status === 'cancelled' && <p className="glass mt-4 border-rose-400/40 p-4 text-rose-200">{t('Этот сеанс отменён.')}</p>}
+
+      {started && s?.status !== 'cancelled' && <p className="glass mt-4 border-amber-400/40 p-4 text-amber-200">{t('Сеанс уже начался или прошёл — выбрать места нельзя. Выберите другой сеанс.')}</p>}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
