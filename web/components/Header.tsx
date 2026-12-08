@@ -140,9 +140,11 @@ export function Footer() {
             <li>{t('Ежедневно, 09:00–02:00')}</li>
           </ul>
           <div className="mt-4 flex gap-2">
-            {['Instagram', 'Telegram', 'YouTube'].map((n) => (
-              <span key={n} title={n} className="grid h-9 min-w-9 place-items-center rounded-lg border border-white/10 bg-white/5 px-2 text-xs text-slate-300">{n.slice(0, 2)}</span>
-            ))}
+            <a href="https://t.me/deep_world_view" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram"
+              className="flex h-9 items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 text-xs text-slate-300 transition hover:border-neon/50 hover:text-white">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden><path d="M21.9 4.3 18.7 19.6c-.2 1-.9 1.3-1.7.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.7-7.9c.4-.3-.1-.5-.6-.2L6.6 13.4l-4.7-1.5c-1-.3-1-1 .2-1.5L20.3 3.3c.9-.3 1.7.2 1.6 1z" /></svg>
+              Telegram
+            </a>
           </div>
         </div>
       </div>
