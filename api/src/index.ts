@@ -5,6 +5,7 @@ import cors from 'cors';
 import { spawnSync } from 'node:child_process';
 import { config } from './config';
 import { SEED_VERSION } from './seedVersion';
+import { ensureDoomsdayScreening } from './doomsday';
 import { migrate, pool } from './db';
 import { redis } from './redis';
 import { errorHandler } from './http';
@@ -35,6 +36,7 @@ async function autoSeed() {
 export async function start(port = config.port) {
   await migrate();
   await autoSeed();
+  await ensureDoomsdayScreening();
   const restored = await rehydrateSold();
 
   const app = express();

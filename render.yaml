@@ -1,5 +1,5 @@
 # Render Blueprint: поднимает API + PostgreSQL + Redis (+ Adminer для просмотра БД) на бесплатном тарифе.
-# Сайт (папка web/) публикуется отдельно на Vercel. Пошагово: docs/ДЕПЛОЙ.md
+# Сайт (папка web/) публикуется отдельно на Vercel. Пошагово: docs/DEPLOY.md
 databases:
   - name: cinema-db
     plan: free

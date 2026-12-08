@@ -4,7 +4,7 @@
 
 **Стек:** Next.js 15 (App Router, React 19, Tailwind, Framer Motion, TanStack Query, Zustand) · Node 20 + Express + TypeScript · PostgreSQL 16 · Redis 7 · Socket.io.
 
-📘 **Подробная пошаговая инструкция для Windows — `docs/ЗАПУСК.md`.** Схема БД — `docs/DATABASE.md`, REST API и примеры запросов — `docs/API.md`, `docs/api.http`.
+📘 **Подробная пошаговая инструкция для Windows — `docs/RUN.md`.** Схема БД — `docs/DATABASE.md`, REST API и примеры запросов — `docs/API.md`, `docs/api.http`.
 
 ## Быстрый старт (локально)
 
@@ -62,7 +62,7 @@ docker compose exec -e SEED_FORCE=1 api npx tsx src/seed.ts   # демо-дан�
 - **Эквайринг (Kaspi / CloudPayments / Stripe):** создайте платёж в `POST /api/orders` на стороне провайдера, а по его вебхуку вызовите `finalizePayment(orderId, paymentRef, 'paid')` (`api/src/orders.ts`). Нужны ваши мерчант-реквизиты.
 - **SMS:** `SMS_GATEWAY_URL` + `SMS_GATEWAY_TOKEN`. **Почта:** `SMTP_URL`.
 - **Google / Telegram вход:** `GOOGLE_CLIENT_ID`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`.
-- **Постеры и трейлеры:** `node scripts/fetch-posters.mjs` подтягивает официальные постеры и трейлеры из TMDB (см. `docs/ЗАПУСК.md`).
+- **Постеры и трейлеры:** `node scripts/fetch-posters.mjs` подтягивает официальные постеры и трейлеры из TMDB (см. `docs/RUN.md`).
 - **Трейлеры:** укажите URL (mp4 или HLS .m3u8) в админке у фильма; для HD/4K — отдельные ссылки.
 
 ## Тесты
@@ -90,7 +90,7 @@ npm test    # api/tests/e2e.ts (11 проверок, включая сброс �
 **Публичная ссылка на сайт:** `https://ВСТАВЬТЕ-ССЫЛКУ.vercel.app` (Vercel)
 **API:** `https://ВСТАВЬТЕ-АДРЕС.onrender.com/api` (Render) · **Репозиторий:** `https://github.com/ВАШ_ЛОГИН/cinema`
 
-Как опубликовать: [docs/ДЕПЛОЙ.md](docs/ДЕПЛОЙ.md).
+Как опубликовать: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ### Как требования ЛР реализованы
 | Требование | Где в проекте |
@@ -107,7 +107,7 @@ npm test    # api/tests/e2e.ts (11 проверок, включая сброс �
 ```
 web/   Next.js 15 (клиент): app/ страницы, components/ компоненты, lib/ api, auth, i18n, 3D-зал
 api/   Express + PostgreSQL + Redis + Socket.io: src/routes, src/schema.sql, src/seed.ts
-docs/  API.md, DATABASE.md, ЗАПУСК.md, ДЕПЛОЙ.md, defense.sql
+docs/  API.md, DATABASE.md, RUN.md, DEPLOY.md, defense.sql
 render.yaml  описание ресурсов для Render
 ```
 

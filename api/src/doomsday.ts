@@ -18,11 +18,11 @@ export async function ensureDoomsdayScreening() {
     hasHall = true;
 
     let movie = await client.query(
-      `INSERT INTO movies (slug, title, original_title, synopsis, duration_min, age_rating, genres, year, accent, accent2, is_premiere)
+      `INSERT INTO movies (slug, title, original_title, synopsis, duration_min, age_rating, genres, year, accent, accent2, is_premiere, poster_url, director)
        VALUES ('avengers-doomsday', 'Мстители: Судный день', 'Avengers: Doomsday',
          'Мстители собираются перед лицом новой глобальной угрозы. Подробности сюжета пока не раскрыты; длительность 150 минут указана предварительно.',
-         $1, 12, ARRAY['Фантастика', 'Боевик', 'Приключения'], 2026, '#B91C1C', '#FACC15', true)
-       ON CONFLICT (slug) DO NOTHING RETURNING id`,
+         $1, 12, ARRAY['Фантастика', 'Боевик', 'Приключения'], 2026, '#B91C1C', '#FACC15', true, '/posters/avengers-doomsday.jpg', 'Энтони и Джо Руссо')
+       ON CONFLICT (slug) DO UPDATE SET poster_url = COALESCE(movies.poster_url, EXCLUDED.poster_url), is_premiere = true, is_active = true RETURNING id`,
       [DURATION_MIN],
     );
     if (movie.rows[0]) changed = true;
