@@ -4,6 +4,25 @@ import { clearCache } from './redis';
 
 const STARTS_AT = new Date('2027-01-07T19:00:00+05:00');
 const DURATION_MIN = 150;
+const TRAILER = 'https://www.youtube.com/watch?v=AVjdUMbaEsA';
+const CAST = ['Роберт Дауни — мл.', 'Крис Хемсворт', 'Крис Эванс', 'Патрик Стюарт', 'Иэн Маккеллен'];
+
+/** Русские названия фильмов (оригинал — в original_title): запускается при старте и не трогает остальные данные */
+export const RU_TITLES: Record<string, [string, string]> = {
+  'street-fighter': ['Уличный боец', 'Street Fighter'],
+  'other-mommy': ['Другая мама', 'Other Mommy'],
+  'verity': ['Верити', 'Verity'],
+  'clayface': ['Глиноликий', 'Clayface'],
+  'resident-evil': ['Обитель зла', 'Resident Evil'],
+  'spider-man-brand-new-day': ['Человек-паук: Новый день', 'Spider-Man: Brand New Day'],
+  'practical-magic-2': ['Практическая магия 2', 'Practical Magic 2'],
+};
+export async function syncRussianTitles() {
+  for (const [slug, [title, orig]] of Object.entries(RU_TITLES)) {
+    await pool.query('UPDATE movies SET title = $2, original_title = $3 WHERE slug = $1 AND (title <> $2 OR original_title IS DISTINCT FROM $3)', [slug, title, orig]);
+  }
+  await clearCache();
+}
 
 export async function ensureDoomsdayScreening() {
   const endsAt = new Date(STARTS_AT.getTime() + DURATION_MIN * 60_000);
@@ -18,12 +37,14 @@ export async function ensureDoomsdayScreening() {
     hasHall = true;
 
     let movie = await client.query(
-      `INSERT INTO movies (slug, title, original_title, synopsis, duration_min, age_rating, genres, year, accent, accent2, is_premiere, poster_url, director)
+      `INSERT INTO movies (slug, title, original_title, synopsis, duration_min, age_rating, genres, year, accent, accent2, is_premiere, poster_url, director, cast_list, trailer_url)
        VALUES ('avengers-doomsday', 'Мстители: Судный день', 'Avengers: Doomsday',
-         'Мстители собираются перед лицом новой глобальной угрозы. Подробности сюжета пока не раскрыты; длительность 150 минут указана предварительно.',
-         $1, 12, ARRAY['Фантастика', 'Боевик', 'Приключения'], 2026, '#B91C1C', '#FACC15', true, '/posters/avengers-doomsday.jpg', 'Энтони и Джо Руссо')
-       ON CONFLICT (slug) DO UPDATE SET poster_url = COALESCE(movies.poster_url, EXCLUDED.poster_url), is_premiere = true, is_active = true RETURNING id`,
-      [DURATION_MIN],
+         'Герои Marvel — Мстители, Люди Икс и новые защитники Земли — сталкиваются с самым опасным противником в своей истории: Виктором фон Думом, которого играет Роберт Дауни — мл. Тор снова встречает Стива Роджерса, а миру предстоит битва, от которой зависит всё. Длительность указана предварительно.',
+         $1, 12, ARRAY['Фантастика', 'Боевик', 'Приключения'], 2026, '#B91C1C', '#FACC15', true, '/posters/avengers-doomsday.jpg', 'Энтони и Джо Руссо', $2, $3)
+       ON CONFLICT (slug) DO UPDATE SET synopsis = EXCLUDED.synopsis, poster_url = COALESCE(movies.poster_url, EXCLUDED.poster_url), is_premiere = true, is_active = true,
+         cast_list = COALESCE(NULLIF(movies.cast_list, '{}'), EXCLUDED.cast_list), trailer_url = COALESCE(movies.trailer_url, EXCLUDED.trailer_url),
+         director = COALESCE(movies.director, EXCLUDED.director) RETURNING id`,
+      [DURATION_MIN, CAST, TRAILER],
     );
     if (movie.rows[0]) changed = true;
     else movie = await client.query('SELECT id FROM movies WHERE slug = $1', ['avengers-doomsday']);

@@ -5,7 +5,7 @@ import { clearCache } from './redis';
 import { computePrices } from './pricing';
 import { startOfLocalDay } from './time';
 import { SEED_VERSION } from './seedVersion';
-import { ensureDoomsdayScreening } from './doomsday';
+import { ensureDoomsdayScreening, syncRussianTitles } from './doomsday';
 
 if (config.prod && process.env.SEED_FORCE !== '1') {
   console.error('Сидирование в production отключено (демо-пароли). Для принудительного запуска: SEED_FORCE=1');
@@ -167,6 +167,7 @@ for (let day = 0; day < 8; day++) {
 // Отзывы не сидируем: про реальные фильмы их оставляют зрители после покупки билета.
 
 await pool.query("INSERT INTO settings (key, value) VALUES ('demo_seed_version', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [SEED_VERSION]);
+await syncRussianTitles();
 await ensureDoomsdayScreening();
 await clearCache();
 console.log(`Готово: ${halls.length} зала, ${movies.length} фильмов, ${count} сеансов.`);
